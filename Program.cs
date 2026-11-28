@@ -2,7 +2,11 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using DSW_Proyecto.data;
+using DSW_Proyecto.models;
+using DSW_Proyecto.repositories;
+using DSW_Proyecto.services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -58,6 +62,13 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<PostgresContext>(options =>
     options.UseNpgsql(connectionString));
 
+builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+builder.Services.AddScoped<IAutenticacionService, AutenticacionService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -91,6 +102,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+InicializadorDatos.CrearAdministrador(app.Services);
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>
