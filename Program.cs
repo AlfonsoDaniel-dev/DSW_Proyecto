@@ -1,5 +1,9 @@
+using System.Security.Claims;
+using System.Text;
 using DSW_Proyecto.data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 DotNetEnv.Env.Load();
@@ -39,6 +43,45 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<PostgresContext>(options =>
     options.UseNpgsql(connectionString));
 
+var claveJwt = builder.Configuration["JWT_KEY"]
+    ?? throw new InvalidOperationException("JWT_KEY no está definida en .env");
+
+if (Encoding.UTF8.GetByteCount(claveJwt) < 32)
+{
+    throw new InvalidOperationException("JWT_KEY debe tener al menos 32 caracteres.");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT_ISSUER"] ?? "DSW_Proyecto",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT_AUDIENCE"] ?? "DSW_Proyecto.Clientes",
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(claveJwt)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = ClaimTypes.NameIdentifier,
+            RoleClaimType = ClaimTypes.Role
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+var origenesPermitidos = builder.Configuration.GetSection("Cors:OrigenesPermitidos").Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy => policy
+        .WithOrigins(origenesPermitidos)
+        .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        .WithHeaders("Content-Type", "Authorization", "Accept"));
+});
+
 var app = builder.Build();
 
 app.UseSwagger();
@@ -48,6 +91,11 @@ app.UseSwaggerUI(options =>
 });
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
