@@ -1,0 +1,6 @@
+@DSW_Proyecto_HostAddress = http://localhost:5084
+
+GET {{DSW_Proyecto_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
