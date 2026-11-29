@@ -1,6 +1,23 @@
 @DSW_Proyecto_HostAddress = http://localhost:5084
 
-GET {{DSW_Proyecto_HostAddress}}/weatherforecast/
+### Catálogo público de categorías (sin token)
+GET {{DSW_Proyecto_HostAddress}}/api/categorias
 Accept: application/json
 
-###
+### Login (usa ADMIN_CORREO / ADMIN_CONTRASENA de tu .env)
+# @name login
+POST {{DSW_Proyecto_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "admin@dsw.local",
+  "contrasena": "pon_aqui_ADMIN_CONTRASENA"
+}
+
+### Usuario del token
+GET {{DSW_Proyecto_HostAddress}}/api/auth/yo
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Resumen de administrador (requiere rol Administrador)
+GET {{DSW_Proyecto_HostAddress}}/api/admin/resumen
+Authorization: Bearer {{login.response.body.$.token}}
