@@ -1,7 +1,11 @@
 using System.Security.Claims;
 using System.Text;
 using DSW_Proyecto.data;
+using DSW_Proyecto.models;
+using DSW_Proyecto.repositories;
+using DSW_Proyecto.services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -43,6 +47,23 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<PostgresContext>(options =>
     options.UseNpgsql(connectionString));
 
+builder.Services.AddScoped<IUsuarioRepository, UsuarioPostgreSqlRepository>();
+builder.Services.AddScoped<ICategoriaRepository, CategoriaPostgreSqlRepository>();
+builder.Services.AddScoped<IProductoRepository, ProductoPostgreSqlRepository>();
+builder.Services.AddScoped<IDireccionRepository, DireccionPostgreSqlRepository>();
+builder.Services.AddScoped<ICarritoRepository, CarritoPostgreSqlRepository>();
+builder.Services.AddScoped<IPedidoRepository, PedidoPostgreSqlRepository>();
+
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<IAutenticacionService, AutenticacionService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<IProductoService, ProductoService>();
+builder.Services.AddScoped<IDireccionService, DireccionService>();
+builder.Services.AddScoped<ICarritoService, CarritoService>();
+builder.Services.AddScoped<IPedidoService, PedidoService>();
+builder.Services.AddScoped<IResumenService, ResumenService>();
+
 var claveJwt = builder.Configuration["JWT_KEY"]
     ?? throw new InvalidOperationException("JWT_KEY no está definida en .env");
 
@@ -83,6 +104,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+InicializadorDatos.CrearAdministrador(app.Services, app.Configuration);
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>
