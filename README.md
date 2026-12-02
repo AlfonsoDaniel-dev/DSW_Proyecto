@@ -13,7 +13,8 @@ API REST de un e-commerce hecha con ASP.NET Core (.NET 10), Entity Framework Cor
 ## Requisitos
 
 - [.NET SDK 10](https://dotnet.microsoft.com/download)
-- PostgreSQL
+- PostgreSQL (local o en Docker)
+- Herramienta de EF Core: `dotnet tool install --global dotnet-ef`
 
 ## Instalación
 
@@ -28,6 +29,12 @@ API REST de un e-commerce hecha con ASP.NET Core (.NET 10), Entity Framework Cor
    JWT_EXPIRATION_MINUTES=120
    ADMIN_CORREO=admin@ecommerce.com
    ADMIN_CONTRASENA=tu-contrasena
+   ```
+
+   Si usas Docker para la base de datos:
+
+   ```
+   docker run -d --name proyecto-db -e POSTGRES_USER=usuario -e POSTGRES_PASSWORD=contrasena -e POSTGRES_DB=proyectoDSW -p 5432:5432 postgres:16
    ```
 
 3. Aplica las migraciones para crear la base de datos:
@@ -61,6 +68,14 @@ La API queda en `http://localhost:5084` (o `https://localhost:7255`). La documen
 
 Para usar los endpoints protegidos, obtén un token en `POST /api/auth/login` y envíalo en el encabezado `Authorization: Bearer <token>`.
 
+## Pruebas con Postman
+
+La colección `postman/DSW_Proyecto.postman_collection.json` tiene 68 peticiones con pruebas automáticas: el flujo completo de cliente y administrador, y los casos de error (400, 401, 403, 404 y 409).
+
+1. Importa el archivo en Postman.
+2. En las variables de la colección, ajusta `baseUrl` y pon en `adminCorreo` y `adminContrasena` los valores de tu `.env`.
+3. Con la API corriendo, ejecuta la colección completa con el Runner. Los logins guardan los tokens y las creaciones guardan los ids que usan las peticiones siguientes.
+
 ## Estructura
 
 ```
@@ -71,6 +86,7 @@ models/         Entidades
 DTOs/           Objetos de entrada y salida
 data/           DbContext de EF Core
 Migrations/     Migraciones de la base de datos
+postman/        Colección de Postman
 ```
 
 ## CORS
